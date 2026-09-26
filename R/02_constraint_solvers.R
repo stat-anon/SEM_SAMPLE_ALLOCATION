@@ -1,4 +1,6 @@
 ############  Constraint solvers  #######################################
+# Translate each planning constraint into the corresponding Group 2 sample size.
+
 
 # ============================================================
 # Fixed-power solver: minimal n2 for a given n1 (target power)
@@ -19,6 +21,7 @@ find_n2_given_power <- function(model_pop_list, model_ana_list, n1,
     p - target_power
   }
 
+
   # Safe evaluation: if NA, try small integer nudges inward
   f_safe <- function(n2, a, b) {
     val <- f_raw(n2)
@@ -33,19 +36,23 @@ find_n2_given_power <- function(model_pop_list, model_ana_list, n1,
     NA_real_
   }
 
+
   a0 <- max(1L, as.integer(n2min))
   b0 <- max(a0 + 1L, as.integer(n2max))
   a <- a0; b <- b0
   # Cap the right bound to prevent runaway expansion
   b_cap <- as.integer(min(max_n2_cap, max(b0 * 100, 1e5)))
 
+
   fa <- f_safe(a, a, b)
   fb <- f_safe(b, a, b)
+
 
   # Target bracketing: fa <= 0 <= fb (since f = power - target, monotone in n2)
   expand_count <- 0L
   while ((is.na(fa) || is.na(fb) || !(fa <= 0 && fb >= 0)) && expand_count < max_expand) {
     expand_count <- expand_count + 1L
+
 
     # Adjust only the side that needs it
     if (is.na(fa) || fa > 0) {
@@ -59,15 +66,19 @@ find_n2_given_power <- function(model_pop_list, model_ana_list, n1,
       b <- min(new_b, b_cap)
     }
 
+
     fa <- f_safe(a, a, b)
     fb <- f_safe(b, a, b)
+
 
     if (b >= b_cap && (is.na(fa) || is.na(fb) || !(fa <= 0 && fb >= 0))) break
   }
 
+
   if (is.na(fa) || is.na(fb) || !(fa <= 0 && fb >= 0)) {
     return(list(n2 = NA_integer_, power = NA_real_, status = "no_bracket"))
   }
+
 
   # Bisection
   iter <- 0L
@@ -75,6 +86,7 @@ find_n2_given_power <- function(model_pop_list, model_ana_list, n1,
     iter <- iter + 1L
     mid  <- floor((a + b) / 2L)
     fmid <- f_safe(mid, a, b)
+
 
     if (is.na(fmid)) {
       # If mid is NA, move the bracket using the available endpoint sign
@@ -88,8 +100,10 @@ find_n2_given_power <- function(model_pop_list, model_ana_list, n1,
       next
     }
 
+
     if (fmid >= 0) { b <- mid; fb <- fmid } else { a <- mid; fa <- fmid }
   }
+
 
   # Take right end (guaranteed feasible), then left-trim to the minimal n2 still meeting the target
   final_n2 <- as.integer(b)
@@ -103,15 +117,19 @@ find_n2_given_power <- function(model_pop_list, model_ana_list, n1,
     } else break
   }
 
+
+  # Re-evaluate power at the final integer solution before returning it.
   final_power <- power_MGSEM(model_pop_list, model_ana_list, c(n1, final_n2), alpha)
   list(n2 = final_n2, power = final_power, status = "ok", expands = expand_count, iters = iter)
 }
+
 
 # ============================================================
 # Fixed-budget constraint: derive n2 and used cost for a given n1
 # Purpose: enforce unit_costs · (n1, n2) ≤ budget via a closed-form
 #   linear relation; returns integer n2 and the corresponding total cost.
 # ============================================================
+
 find_n2_given_budget <- function(n1, unit_costs = c(1, 1), budget) {
   stopifnot(length(unit_costs) == 2, all(unit_costs > 0), n1 >= 0)
   n2 <- floor((budget - n1 * unit_costs[1]) / unit_costs[2])
