@@ -26,7 +26,7 @@ Two user-facing planning functions are provided:
 After downloading or cloning the repository, run `working/run_once.R` once. It checks for and installs any packages required by the working examples that are not already installed.
 
 
-To reproduce all manuscript demonstrations and validation analyses, run `reproduction/run_once.R` once instead. This also installs the additional packages used only by the reproduction scripts, including `semPower` and `mlpwr`.
+To reproduce all manuscript demonstrations and validation analyses, run `reproduction/run_once_reproduction.R` first, even if `working/run_once.R` has already been run. The reproduction scripts require additional packages used for validation and comparison, including `semPower`, `mlpwr`, and `semTools`.
 
 
 The analysis scripts themselves load the packages they need but do not install packages.
@@ -77,7 +77,7 @@ For fixed-budget planning, use `plan_fixed_budget()` and provide `budget` instea
 
 - `R/`: analytical power engine, constraint solvers, optimization engine, planning interface, and plotting functions.
 - `working/`: user examples plus `run_once.R` for one-time installation of their required packages.
-- `reproduction/`: manuscript demonstrations and validation analyses plus a separate `run_once.R` for their additional dependencies.
+- `reproduction/`: manuscript demonstrations and validation analyses plus `run_once_reproduction.R` for their additional dependencies.
 
 
 The search algorithm is an implementation device rather than the statistical method itself. The planning functions use an adaptive coarse-to-fine integer search by default. To evaluate every integer value of `n1` within `n1_range`, set `search = "exhaustive"`. Advanced users may also modify the search range and adaptive step sequence.
