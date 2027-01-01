@@ -1,13 +1,6 @@
-# Example 2: structural path coefficients 
-# Load packages used by this example.
-library(lavaan)
-library(ggplot2)
-library(here)
-library(patchwork)
-
-# Load the sample-allocation planning functions.
-source(here("R", "99_run_all.R"))
-
+# Example 2: structural path coefficients
+# Run after installing MGSEMalloc.
+library(MGSEMalloc)
 
 # Group 1 population model: structural path = .40
 model_pop1 <- '
@@ -102,19 +95,18 @@ model_ana_list <- list(model_H0, model_H1)
 
 
 # Example planning condition: Group 1 costs twice Group 2.
-# Find the minimum-cost allocation that achieves power = .80.
-target_power <- plan_target_power(
+# Search for a low-cost allocation with power of at least .80.
+target_power <- MGSEMalloc::plan_allocation(
   model_pop_list, model_ana_list,
   target_power = .80,
   unit_costs = c(2, 1),
-  n1_range = c(300, 800)
+  n1_range = c(300, 800),
+  search = "ratio"
 )
 
 
-# Display the optimal allocation and inspect the search diagnostics.
-target_power$best
+# Print the selected allocation. See target_power$diagnostics for search details.
+print(target_power$best)
 
-
-plot_allocation_diagnostics(
-  target_power, mode = "fixed_power", target_power = .80
-)
+diagnostic_plot <- MGSEMalloc::plot_allocation_diagnostics(target_power)
+if (interactive()) print(diagnostic_plot)

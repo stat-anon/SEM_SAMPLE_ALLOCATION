@@ -1,0 +1,7 @@
+export(allocation_power)
+export(plan_allocation)
+export(plot_ratio_diagnostics)
+import(stats)
+import(utils)
+export(plot_allocation_diagnostics)
+export(ratio_allocation_profile)

@@ -10,7 +10,7 @@
 
 
   pt <- tryCatch(
-    lavaanify(model_text, meanstructure = TRUE, fixed.x = FALSE, auto = TRUE),
+    lavaan::lavaanify(model_text, meanstructure = TRUE, fixed.x = FALSE, auto = TRUE),
     error = function(e) stop(label, " cannot be parsed by lavaan: ", conditionMessage(e), call. = FALSE)
   )
   free <- pt[pt$free > 0L, , drop = FALSE]
@@ -24,10 +24,10 @@
 }
 
 
-# Validate the two group-specific population specifications.
+# Validate population specifications for two or more groups.
 .validate_population_specifications <- function(model_pop_list) {
-  if (!is.list(model_pop_list) || length(model_pop_list) != 2L)
-    stop("model_pop_list must contain exactly two group specifications.", call. = FALSE)
+  if (!is.list(model_pop_list) || length(model_pop_list) < 2L)
+    stop("model_pop_list must contain at least two group specifications.", call. = FALSE)
 
 
   for (i in seq_along(model_pop_list)) {
@@ -75,14 +75,23 @@
 }
 
 
-# Require positive integer sample sizes for both groups.
-.validate_sample_sizes <- function(n) {
-  if (!is.numeric(n) || length(n) != 2L || any(!is.finite(n)) ||
+# Require positive integer sample sizes and one value per population group.
+.validate_sample_sizes <- function(n, groups = NULL) {
+  if (!is.numeric(n) || length(n) < 2L || any(!is.finite(n)) ||
       any(n <= 0) || any(n != floor(n)))
-    stop("n must contain two positive integer sample sizes.", call. = FALSE)
+    stop("n must contain positive integer sample sizes for at least two groups.", call. = FALSE)
+  if (!is.null(groups) && length(n) != groups)
+    stop("Length of n must equal the number of population groups.", call. = FALSE)
   invisible(TRUE)
 }
 
+# Zero weights do not define the same full multigroup LRT.
+.validate_allocation_weights <- function(w, groups, sum_tol = 1e-8) {
+  if (!is.numeric(w) || length(w) != groups || any(!is.finite(w)) ||
+      any(w <= 0) || abs(sum(w) - 1) > sum_tol)
+    stop("w must contain strictly positive group proportions summing to 1.", call. = FALSE)
+  invisible(TRUE)
+}
 
 # Require a conventional probability value for the Type I error rate.
 .validate_alpha <- function(alpha) {
@@ -97,6 +106,9 @@
   .validate_population_specifications(model_pop_list)
   .validate_analysis_models(model_ana_list)
   .validate_alpha(alpha)
+  # Phase 1: the original planning solver still requires two groups.
+  if (length(model_pop_list) != 2L)
+    stop("The current planning search is limited to two groups; the power engine supports more groups.", call. = FALSE)
   if (length(unit_costs) != 2L || any(!is.finite(unit_costs)) || any(unit_costs <= 0))
     stop("unit_costs must contain two positive values.", call. = FALSE)
   if (length(n1_range) != 2L || any(!is.finite(n1_range)) ||

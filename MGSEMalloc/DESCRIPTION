@@ -1,0 +1,27 @@
+Package: MGSEMalloc
+Type: Package
+Title: Optimal Sample Allocation in Structural Equation Modeling
+Version: 0.1.0
+Authors@R: person("Anonymous", "Author", email = "anonymous@example.invalid", role = c("aut", "cre"))
+Description: Plans integer group sample sizes for nested likelihood-ratio tests
+    in multigroup structural equation models, using an analytical power
+    approximation and per-participant sampling costs. Provides ratio-based
+    planning, two-group adaptive and exhaustive searches, a unified power
+    engine interface, and allocation diagnostics.
+License: file LICENSE
+Encoding: UTF-8
+Depends: R (>= 4.1.0)
+Imports:
+    lavaan,
+    stats,
+    utils,
+    dplyr,
+    progress,
+    grid,
+    ggplot2,
+    patchwork
+Suggests:
+    semPower,
+    semTools,
+    knitr
+VignetteBuilder: knitr

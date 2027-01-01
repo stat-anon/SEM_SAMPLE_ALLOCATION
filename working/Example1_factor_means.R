@@ -1,14 +1,7 @@
-# Example 1: latent factor means 
-# Load packages used by this example and its diagnostic plots.
-library(lavaan)
-library(ggplot2)
+# Example 1: latent factor means
+# Run after installing MGSEMalloc.
+library(MGSEMalloc)
 library(patchwork)
-library(here)
-
-
-# Load the sample-allocation planning functions.
-source(here("R", "99_run_all.R"))
-
 
 # Group 1 population model
 model_pop1 <- '
@@ -59,32 +52,41 @@ model_pop_list <- list(list(model = model_pop1), list(model = model_pop2))
 model_ana_list <- list(model_H0, model_H1)
 
 
-# Main manuscript condition: Group 1 costs three times Group 2.
+# Group 1 costs three times Group 2.
 # Solve both the fixed-budget and target-power planning problems.
-fixed_budget <- plan_fixed_budget(
+fixed_budget <- MGSEMalloc::plan_allocation(
   model_pop_list, model_ana_list,
   budget = 2000,
   unit_costs = c(3, 1),
-  n1_range = c(200, 650))
+  n1_range = c(200, 650),
+  search = "ratio")
 
 
-target_power <- plan_target_power(
+target_power <- MGSEMalloc::plan_allocation(
   model_pop_list, model_ana_list,
   target_power = .80,
   unit_costs = c(3, 1),
-  n1_range = c(400, 800))
+  n1_range = c(400, 800),
+  search = "ratio")
 
 
-# Display the optimal allocation under each planning objective.
-fixed_budget$best
-target_power$best
+# Compare ratio-based and adaptive search under the same budget.
+fixed_budget_adaptive <- MGSEMalloc::plan_allocation(
+  model_pop_list, model_ana_list,
+  budget = 2000,
+  unit_costs = c(3, 1),
+  n1_range = c(200, 650),
+  search = "adaptive")
 
 
-# Diagnostics for the 3:1 condition.
-p1 <- plot_allocation_diagnostics(
-  fixed_budget, mode = "fixed_budget", budget = 2000
-)
-p2 <- plot_allocation_diagnostics(
-  target_power, mode = "fixed_power", target_power = .80
-)
-p1 | p2
+# Compare the fixed-budget results, then report the target-power plan.
+print(list(ratio = fixed_budget$best, adaptive = fixed_budget_adaptive$best))
+print(target_power$best)
+# Inspect each result's $diagnostics for the method used and search status.
+
+
+# Plot diagnostics for the two ratio-based plans.
+p1 <- MGSEMalloc::plot_allocation_diagnostics(fixed_budget)
+p2 <- MGSEMalloc::plot_allocation_diagnostics(target_power)
+diagnostic_plot <- p1 | p2
+if (interactive()) print(diagnostic_plot)

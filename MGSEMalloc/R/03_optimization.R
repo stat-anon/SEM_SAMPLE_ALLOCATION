@@ -36,7 +36,8 @@ grid_search_max_power <- function(n1s, model_pop_list, model_ana_list,
   for (i in seq_along(n1s)) {
     n1 <- as.integer(n1s[i])
     b <- find_n2_given_budget(n1, unit_costs, budget)
-    p <- if (!is.na(b$n2) && b$n2 >= 1L)
+    p <- if (!is.na(b$n2) && b$n2 >= 1L &&
+             is.finite(b$cost_used) && b$cost_used <= budget)
       power_MGSEM(model_pop_list, model_ana_list, c(n1, b$n2), alpha) else NA_real_
     results[i, ] <- c(n1, b$n2, b$cost_used, p)
     if (!is.null(progress_callback)) progress_callback() else if (!is.null(pb)) pb$tick()
@@ -70,7 +71,7 @@ grid_search_min_cost <- function(n1s, model_pop_list, model_ana_list,
     z <- find_n2_given_power(model_pop_list, model_ana_list, n1,
                              n2min = lo, n2max = hi,
                              alpha = alpha, target_power = target_power)
-    if (identical(z$status, "ok")) {
+    if (identical(z$status, "ok") && is.finite(z$power) && z$power >= target_power) {
       last_n2 <- z$n2
       rows[[i]] <- data.frame(n1 = n1, n2 = z$n2, power = z$power,
                               cost_used = n1 * unit_costs[1] + z$n2 * unit_costs[2])

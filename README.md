@@ -1,83 +1,123 @@
-# Sample allocation in two-group SEM
+# Optimal sample allocation in structural equation modeling
 
+R software and reproduction scripts for the revised manuscript on sample
+allocation in two-group SEM and its extension to multiple groups.
 
-R code accompanying **Optimal Sample Allocation in Two-Group Structural Equation Modeling: An Analytical Power Approach**.
+| Task | Start here |
+| --- | --- |
+| Install and use the R package | [Source package download](downloads/MGSEMalloc_0.1.0.tar.gz) and [package guide](MGSEMalloc/README.md) |
+| Run the four editable examples | [working/](working/) |
+| Reproduce the manuscript figures, tables, and validation | [Reproduction scripts](reproduction/) and [review source ZIP](downloads/SEM_SAMPLE_ALLOCATION_review_source.zip) |
+| Check selected tables and figures | [Reference results](reference_results/) |
+| Consult the original submission | [Original submission snapshot](https://github.com/stat-anon/SEM_SAMPLE_ALLOCATION/tree/061f89f00e22e751e6547cb8b0e25c39b8e8e5d5) |
 
+## Install and check MGSEMalloc
 
-## What the code does
-
-
-The code treats the two group sample sizes as design variables. For each candidate allocation, the constrained MGSEM is fitted to the population moments using the candidate group sizes, and power is obtained from the likelihood-ratio noncentral chi-square distribution.
-
-
-Two user-facing planning functions are provided:
-
-
-- `plan_fixed_budget()`: maximize power subject to a total sampling budget.
-- `plan_target_power()`: minimize sampling cost subject to a target power.
-
-
-`power_MGSEM()` evaluates analytical power for a specified allocation.
-
-
-## Installation
-
-
-After downloading or cloning the repository, run `working/run_once.R` once. It checks for and installs any packages required by the working examples that are not already installed.
-
-
-To reproduce all manuscript demonstrations and validation analyses, run `reproduction/run_once_reproduction.R` first, even if `working/run_once.R` has already been run. The reproduction scripts require additional packages used for validation and comparison, including `semPower`, `mlpwr`, and `semTools`.
-
-
-The analysis scripts themselves load the packages they need but do not install packages.
-
-
-## Working with the code
-
-
-Download or clone the complete repository and retain its directory structure. The `R/` directory contains the computational engine and normally does not need to be modified. The `working/` directory contains single-scenario runnable examples intended as templates for users. Users can run these scripts directly or copy the closest example and modify it for their own study. The `reproduction/` directory contains the broader demonstration and validation analyses used to reproduce and evaluate the results reported in the manuscript.
-
-
-Each working script loads the packages it needs and uses `here()` to locate the functions in `R/`. The core functions are loaded through `R/99_run_all.R`. No manual `setwd()` is required.
-
-
-## Minimal workflow
-
-
-Specify two population models, an H0 model and a nested H1 model, then call a planning function:
-
+The full build and check requires `lavaan`, `dplyr`, `progress`,
+`ggplot2`, `patchwork`, `semPower`, `semTools`, and `knitr`.
+From a fresh R session in the project root, run:
 
 ```r
-pop <- list(list(model = group1_population),
-            list(model = group2_population))
-ana <- list(H0, H1)
-
-
-result <- plan_target_power(
-  model_pop_list = pop,
-  model_ana_list = ana,
-  target_power = .80,
-  unit_costs = c(3, 1),
-  n1_range = c(400, 800)
-)
-
-
-result$best
+source("Build_and_Check_Package.R")
 ```
 
+This builds the package, runs `R CMD check`, installs the package in an isolated
+library, and runs the installed examples and regression checks. The script
+reports its output folder under `reproduction/output/`. To install into your
+usual R library, select the [prebuilt source package](downloads/MGSEMalloc_0.1.0.tar.gz)
+or the archive produced by the build script:
 
-The returned `$best` row gives `n1`, `n2`, analytical power, and total sampling cost. `$all` contains the allocations evaluated by the search.
+```r
+install.packages(file.choose(), repos = NULL, type = "source")
+library(MGSEMalloc)
+help(package = "MGSEMalloc")
+browseVignettes("MGSEMalloc")
+```
 
+The [package README](MGSEMalloc/README.md) covers dependencies, engine and
+search combinations, and the five public functions. The HTML vignette uses
+`knitr` and walks through the installed examples.
 
-For fixed-budget planning, use `plan_fixed_budget()` and provide `budget` instead of `target_power`.
+## Run the working examples
 
+The editable examples use the installed MGSEMalloc package. To install it
+directly from the checkout, run `source("working/run_once.R")` once from the
+project root in a fresh R session. If MGSEMalloc is already installed,
+open any example and run it in R. From the checkout you can also run:
 
-## Repository structure
+```r
+source("working/Example1_factor_means.R")
+source("working/Example2_path_coefficients.R")
+source("working/Example3_factor_loadings.R")
+source("working/Example4_multigroup.R")
+```
 
+All four start with ratio-based search. Example 1 compares ratio and adaptive
+search under the same budget. Example 3 includes an optional exhaustive
+comparison. Example 4 illustrates a three-group omnibus test using a single
+teaching scenario. Use `reproduction/Demo4_multigroup.R` for all scenarios and
+settings reported in Table 4. Diagnostic plots for two groups appear in an
+interactive R graphics device.
 
-- `R/`: analytical power engine, constraint solvers, optimization engine, planning interface, and plotting functions.
-- `working/`: user examples plus `run_once.R` for one-time installation of their required packages.
-- `reproduction/`: manuscript demonstrations and validation analyses plus `run_once_reproduction.R` for their additional dependencies.
+The package also includes examples you can run from any working directory:
 
+```r
+source(system.file("examples", "Example1.R", package = "MGSEMalloc"))
+```
 
-The search algorithm is an implementation device rather than the statistical method itself. The planning functions use an adaptive coarse-to-fine integer search by default. To evaluate every integer value of `n1` within `n1_range`, set `search = "exhaustive"`. Advanced users may also modify the search range and adaptive step sequence.
+## Reproduce the revised manuscript
+
+Run `source("reproduction/run_once_reproduction.R")` once to install the
+reproduction dependencies. Open a fresh R session in the project root, which
+contains `.here` and the `MGSEMalloc/` source directory. The scripts write
+their outputs under `reproduction/output/`. See the [revision history](CHANGELOG.md).
+
+### Validation 1–3
+
+Install MGSEMalloc from the current checkout before running the validations
+from the project root. All three use the installed package's documented
+functions. Validation 1 uses simsem for the Monte Carlo benchmark.
+Validation 2 checks the classical ratios. Validation 3 times ratio-based,
+adaptive, exhaustive and mlpwr searches under the same recruitment bounds.
+
+```r
+source("reproduction/Validation1_simulation.R")
+source("reproduction/Validation2_classical.R")
+source("reproduction/Validation3_mlpwr.R")
+```
+
+Each script writes a separate results folder under `reproduction/output/`. The timing comparison is in `Validation3_comparison.csv`.
+
+### Examples 1–4
+
+Install MGSEMalloc from the current checkout as described above. From the
+project root, run each demo directly to produce its manuscript results.
+Each script contains the model specifications and computes the data for
+its own tables and figures.
+
+```r
+source("reproduction/Demo1_factor_means.R")
+source("reproduction/Demo2_path_coefficients.R")
+source("reproduction/Demo3_factor_loadings.R")
+source("reproduction/Demo4_multigroup.R")
+```
+
+Figures appear in interactive R. To save the PDF and PNG files in the
+same run, execute `Sys.setenv(MGSEM_SAVE_PLOTS = "1")` before running the demos.
+
+| Script | Manuscript output |
+| --- | --- |
+| Validation 1 | Table 1 |
+| Demo 1 | Table 2 and Figures 1–2 |
+| Demo 2 | Table 3 and Figure 3 |
+| Demo 3 | Figure 4 |
+| Demo 4 | Table 4 |
+
+Results are written under `reproduction/output/`.
+Example 4 writes directly to that folder. Save its previous results before
+rerunning the example if you need to compare runs.
+
+## Original submission
+
+Download the [original submission snapshot](https://github.com/stat-anon/SEM_SAMPLE_ALLOCATION/tree/061f89f00e22e751e6547cb8b0e25c39b8e8e5d5)
+and follow its own README to run it as a separate R project.

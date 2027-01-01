@@ -1,14 +1,6 @@
-# Example 3: joint factor-loading constraints — user workflow
-# Load packages used by this example.
-library(lavaan)
-library(ggplot2)
-library(here)
-library(patchwork)
-
-
-# Load the sample-allocation planning functions.
-source(here("R", "99_run_all.R"))
-
+# Example 3: joint factor-loading constraints
+# Run after installing MGSEMalloc.
+library(MGSEMalloc)
 
 # Population models for the example condition:
 # Group 1 loadings = .50; Group 2 loadings = .70.
@@ -119,30 +111,29 @@ model_ana_list <- list(model_H0, model_H1)
 
 # Example planning condition: equal unit costs and a total budget of 1,000.
 # Find the allocation that maximizes power under the fixed budget.
-fixed_budget <- plan_fixed_budget(
+fixed_budget <- MGSEMalloc::plan_allocation(
   model_pop_list, model_ana_list,
   unit_costs = c(1, 1),
   budget = 1000,
   alpha = .05,
-  n1_range = c(10, 1000)
+  n1_range = c(10, 1000),
+  search = "ratio"
 )
 
 
-# Display the optimal allocation and inspect the search diagnostics.
-fixed_budget$best
+# Print the selected allocation. See fixed_budget$diagnostics for search details.
+print(fixed_budget$best)
 
-
-plot_allocation_diagnostics(
-  fixed_budget, mode = "fixed_budget", budget = 1000,show_points = TRUE
-)
+diagnostic_plot <- MGSEMalloc::plot_allocation_diagnostics(fixed_budget)
+if (interactive()) print(diagnostic_plot)
 
 
 
 #########################################################################
-# Use exhaustive search to evaluate every integer n1 within the specified range.
+# Optional: compare with exhaustive search under the same budget and bounds.
 # Warning: exhaustive search can be very time-consuming for a wide n1_range.
 
-#fixed_budget <- plan_fixed_budget(
+#fixed_budget_exhaustive <- MGSEMalloc::plan_allocation(
 #  model_pop_list, model_ana_list,
 #  unit_costs = c(1, 1),
 #  budget = 1000,
@@ -151,6 +142,7 @@ plot_allocation_diagnostics(
 #  search = "exhaustive"
 #)
 
-#plot_allocation_diagnostics(
-#  fixed_budget, mode = "fixed_budget", budget = 1000
-#)
+#print(list(ratio = fixed_budget$best, exhaustive = fixed_budget_exhaustive$best))
+
+#exhaustive_plot <- MGSEMalloc::plot_allocation_diagnostics(fixed_budget_exhaustive)
+#if (interactive()) print(exhaustive_plot)

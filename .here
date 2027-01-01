@@ -1,1 +1,2 @@
-
+# This .here file marks the root directory for here::here()
+# Required for demos and scripts to find relative paths.
