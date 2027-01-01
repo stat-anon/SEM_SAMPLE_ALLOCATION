@@ -4,9 +4,9 @@
 
 - `MGSEMalloc/` contains the package source. The four scripts in `working/`
   and the seven analyses in `reproduction/` use the installed package.
-- The original submission is available at the commit linked in the project
-  README. References to the earlier `original_submission/` and root `R/`
-  directories below describe the working archive used during revision.
+- The original submission is preserved in `original_submission/` and on
+  the `original-submission` branch. Earlier references to a root `R/`
+  directory describe the working archive used during revision.
 - The Figure 3 script focuses the display on the selected designs and uses
   a shared legend. The Figure 4 script draws both power and allocation ratios.
 - The Table 4 script uses a budget of 3,000, a common minimum of 200 per group,

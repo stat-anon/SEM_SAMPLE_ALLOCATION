@@ -7,9 +7,8 @@ allocation in two-group SEM and its extension to multiple groups.
 | --- | --- |
 | Install and use the R package | [Source package download](downloads/MGSEMalloc_0.1.0.tar.gz) and [package guide](MGSEMalloc/README.md) |
 | Run the four editable examples | [working/](working/) |
-| Reproduce the manuscript figures, tables, and validation | [Reproduction scripts](reproduction/) and [review source ZIP](downloads/SEM_SAMPLE_ALLOCATION_review_source.zip) |
-| Check selected tables and figures | [Reference results](reference_results/) |
-| Consult the original submission | [Original submission snapshot](https://github.com/stat-anon/SEM_SAMPLE_ALLOCATION/tree/061f89f00e22e751e6547cb8b0e25c39b8e8e5d5) |
+| Reproduce the manuscript figures, tables, and validation | [Reproduction scripts](reproduction/) and [review source ZIP](https://github.com/stat-anon/SEM_SAMPLE_ALLOCATION/blob/main/downloads/SEM_SAMPLE_ALLOCATION_review_source.zip) |
+| Consult the original submission | [original_submission/](original_submission/) |
 
 ## Install and check MGSEMalloc
 
@@ -119,5 +118,6 @@ rerunning the example if you need to compare runs.
 
 ## Original submission
 
-Download the [original submission snapshot](https://github.com/stat-anon/SEM_SAMPLE_ALLOCATION/tree/061f89f00e22e751e6547cb8b0e25c39b8e8e5d5)
-and follow its own README to run it as a separate R project.
+Open [original_submission/](original_submission/) as a separate R project
+and follow its README. The original repository state is also preserved on
+the [original-submission branch](https://github.com/stat-anon/SEM_SAMPLE_ALLOCATION/tree/original-submission).
